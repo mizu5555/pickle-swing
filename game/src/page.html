@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>匹克球揮拍</title>
+<meta name="claude:search" content="A 3D pickleball singles game to play in the browser. The player runs to the ball alone; you tap to drop the ball and flick up to swing, soft for dinks and hard for drives. Outdoor blue court with orange kitchen, three opponent levels, match to 11 or practice rally. In Traditional Chinese, 匹克球遊戲.">
+<style>
+:root{--ink:#10202b;--ball:#e4f23a;--paper:#fff}*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#a9d3ea;font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;color:var(--paper);-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.hud{opacity:0;transition:opacity .25s;pointer-events:none}.play .hud{opacity:1}
+#score{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top));background:#10202be0;border-radius:12px;overflow:hidden;font-size:16px;min-width:178px}#score div{display:flex;align-items:center;gap:9px;padding:7px 9px 7px 12px}#score i{width:10px;height:10px;border-radius:9px;background:#ffffff2b}#score i.on{background:var(--ball)}#score span{flex:1;white-space:nowrap}#score b{font-size:21px;min-width:36px;text-align:center;background:#fff;color:var(--ink);border-radius:7px;font-variant-numeric:tabular-nums}
+#streak{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top));background:#10202be0;border-radius:12px;padding:10px 14px;font-weight:700}
+#ctl{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top));display:flex;gap:8px}.play #ctl{pointer-events:auto}#ctl button{background:#10202be0;border-radius:12px;padding:0 14px;height:44px;font-size:15px;font-weight:600}
+#msg{position:fixed;left:0;right:0;top:19%;text-align:center;opacity:0;transform:scale(.94);transition:.18s;pointer-events:none;text-shadow:0 2px 14px #0b1a25b0}#msg.show{opacity:1;transform:none}#msg b{display:block;font-size:clamp(34px,7vw,58px);font-weight:900}#msg span{font-size:20px;font-weight:600}#msg.win b{color:var(--ball)}
+#low{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;padding:0 16px}#low>*{background:#10202be0;border-radius:11px;padding:8px 15px;font-size:16px;text-align:center;max-width:32em}#shot:empty{display:none}#shot{font-weight:700}#tip{background:#c93f31!important;font-weight:700}
+#menu{position:fixed;inset:0;display:flex;align-items:center;padding:24px clamp(20px,6vw,80px);background:linear-gradient(90deg,#0d2230e6,#0d223099 45%,#0d223000 75%)}#card{width:min(400px,100%);display:grid;gap:14px}#card h1{font-size:clamp(40px,9vw,62px);line-height:1.05;font-weight:900}#card p{font-size:17px;line-height:1.55;color:#e4edf2}#lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#card button{height:54px;border-radius:13px;background:#ffffff24;font-weight:700;font-size:17px}#lv button[aria-pressed=true]{background:#fff;color:var(--ink)}#card .main{background:var(--ball);color:var(--ink);font-size:20px;height:60px}
+@media (orientation:portrait){#menu{align-items:flex-end;background:linear-gradient(0deg,#0d2230f2,#0d2230b8 55%,#0d223000 85%);padding-bottom:calc(30px + env(safe-area-inset-bottom))}#card{width:100%}}
+</style></head>
+<body><canvas id="c"></canvas>
+<div class="hud"><div id="score"><div><i id="d0"></i><span>你</span><b id="s0">0</b></div><div><i id="d1"></i><span id="n1">對手</span><b id="s1">0</b></div></div><div id="streak" hidden></div>
+<div id="ctl"><button id="where">站位：自動</button><button id="pause">暫停</button></div><div id="msg"></div><div id="low"><div id="tip" hidden></div><div id="hint" hidden></div><div id="shot"></div></div></div>
+<div id="menu"><div id="card"><h1 id="title">匹克球揮拍</h1><p id="sub">人會自己跑到位，你負責揮拍。輕揮放小球，用力抽球。</p><button id="resume" class="main" hidden>繼續</button>
+<div id="lv" role="group" aria-label="對手強度"><button aria-pressed="true">新手</button><button aria-pressed="false">球友</button><button aria-pressed="false">高手</button></div><button id="match" class="main">開始比賽</button><button id="drill">練習對打</button></div></div>
+<script>/*JS*/</script></body></html>
