@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Built pages match the source
+        run: git diff --exit-code -- ../docs/index.html ../ios/PicklePaddle/game.html
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile without signing
+        run: xcodebuild build -project ios/PicklePaddle.xcodeproj -target PicklePaddle -sdk iphoneos -configuration Debug CODE_SIGNING_ALLOWED=NO
