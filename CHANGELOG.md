@@ -2,6 +2,11 @@
 
 版本號採用 [Semantic Versioning](https://semver.org/lang/zh-TW/)。
 
+## [未發布]
+
+### 新增
+- 線上試玩頁，用手指或滑鼠就能玩
+
 ## [0.2.0] - 2026-12-25
 
 ### 新增
