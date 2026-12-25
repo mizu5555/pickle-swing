@@ -24,7 +24,7 @@ export class Game {
   /** Even score: serve from the right, odd: from the left. */
   point() {
     this.state = 'ready'; this.wait = 1.5; const s = this.server, even = this.score[s] % 2 === 0, dir = s ? -1 : 1; this.sx = (even ? 1 : -1) * dir;
-    this.hits = 0; this.by = s; this.bounces = 0; this.path = null; this.touched = false; this.pend = null;
+    this.hits = 0; this.by = s; this.bounces = 0; this.path = null; this.touched = false; this.pend = null; this.soon = null;
     for (const b of this.p) { b.plan = null; b.swing = null; b.home = 'back'; }
     this.emit('ready', { server: s });
   }
@@ -32,18 +32,31 @@ export class Game {
   /** Drop serve: let the ball fall, it may bounce, then hit it (rule 7.D). */
   drop() { if (this.state !== 'ready' || this.wait > 0.9) return false; Object.assign(this.ball, ball(), this.spot); this.state = 'drop'; this.dropAt = this.time; this.emit('drop'); return true; }
 
-  /** The player swings now. S 0 to 1 strength, brush 0 flat, 1 topspin, 2 slice, aim -1 left to 1 right. */
-  swing(S, brush = 0, aim = 0) {
-    const me = this.p[0], shot = { S: clamp(S, 0, 1), brush, aim: clamp(aim, -1, 1) };
-    if (this.state === 'drop' && this.server === 0) {      // too close to the ground: the paddle waits for the ball to come up again
-      if (this.pend || this.time - this.dropAt < 0.12) return; const q = foresee(this.ball, 0.6).find(q => q.t >= 0.05 && q.y > 0.3); if (!q) return;
-      me.swing = { at: this.time + q.t, side: 1 }; this.pend = { at: this.time + q.t, shot, e: 0 }; return; }
-    if (this.state !== 'rally' || this.by === 0 || this.pend) return;
-    const pl = me.plan; if (!pl) return; const e = this.time - pl.at;
-    if (e < -EARLY) { if (e > -0.8 && !this.warned) { this.warned = true; this.emit('timing', { early: true }); } return; }
-    if (e > LATE) return;
-    const at = Math.max(pl.at, this.time + 0.03); me.swing = { at, side: pl.side }; this.pend = { at, shot, e };
+  /** The player swings now. S 0 to 1 strength, brush 0 flat, 1 topspin, 2 slice, aim -1 left to 1 right.
+   *  side: 1 forehand, -1 backhand, 0 not known. sure: the side was read from the way the paddle faces, not guessed from the turn. */
+  swing(S, brush = 0, aim = 0, side = 0, sure = false, src = null) {
+    const me = this.p[0], t = this.time, shot = { S: clamp(S, 0, 1), brush, aim: clamp(aim, -1, 1), side, src };
+    const back = side && !sure && S < 0.32;      // slow, and nobody knows the sides yet: likely a back swing
+    if (this.state === 'drop' && this.server === 0 && back && side < 0) return;
+    if (this.state === 'drop' && this.server === 0) {
+      if (t - this.dropAt < 0.12 || this.pend && S <= this.pend.shot.S) return;
+      // too close to the ground: the paddle waits for the ball to come up again. A slow move may be the start of a swing, so it waits for more
+      const all = foresee(this.ball, 0.7), at = d => all.find(q => q.t >= d && q.y > 0.25), q = S < 0.32 && at(0.45) || at(0.04); if (!q) return this.pend ? 0 : this.whiff('late');
+      me.swing = { at: t + q.t, side: side || 1 }; this.pend = { at: t + q.t, shot, e: 0 }; return;
+    }
+    const pl = me.plan, live = this.state === 'rally'; if (this.by !== 1 || !live && this.state !== 'over') return;
+    if (!pl) { if (live && !this.out && S > 0.2) this.whiff('far'); return; }
+    const e = t - pl.at; if (!live) { if (e > 0 && e < 0.9 && !this.out) this.whiff('late'); return; }
+    if (side && !sure && side !== pl.side && (back || e < -0.18)) return;      // most likely the back swing
+    if (this.pend) { if (t < this.pend.at && (S > this.pend.shot.S || side !== this.pend.shot.side)) { this.pend.shot = shot; this.pend.e = Math.min(0, e); if (side) me.swing.side = side; } return; }
+    if (e < -EARLY) { if (e > -0.75 && S > 0.3) this.soon = pl; return; }      // only a miss if no other swing meets this ball
+    if (e > LATE) return this.whiff('late');
+    const at = Math.max(pl.at, t + 0.03); me.swing = { at, side: side || pl.side }; this.pend = { at, shot, e }; this.soon = null;
   }
+  /** A swing that met no ball. */
+  whiff(why) { this.soon = null; if (this.time - (this.whiffAt ?? -9) < 0.6) return; this.whiffAt = this.time; const p = why === 'early' && this.p[0].plan || this.ball; this.emit('whiff', { why, x: p.x, y: Math.max(0.15, p.y), z: p.z }); }
+  /** The player shows a forehand or a backhand: run to the ball so that it comes to that side. */
+  show(side) { if (side === this.prefer) return; this.prefer = side; const pl = this.p[0].plan; if (side && pl && !this.pend && this.state === 'rally' && this.by === 1 && pl.side !== side && pl.at - this.time > 0.3) this.think(0); }
 
   hit(who, shot, e) {
     const b = this.ball, me = this.p[who], foe = this.p[1 - who], d = me.dir, serve = this.hits === 0, ai = who === 1 || this.auto, L = this.level, r = this.rnd; let { S, brush, aim } = shot;
@@ -63,8 +76,8 @@ export class Game {
     }
     const v = launch(b, tx, tz, Math.hypot(tx - b.x, tz - b.z) / pace, spin, gap);
     if (ai && r() < L.miss * hard && !serve) v.vy -= 1.1;        // into the net
-    Object.assign(b, v); this.by = who; this.hits++; this.bounces = 0; this.state = 'rally'; this.touched = false; this.warned = false;
-    me.plan = null; me.last = { kind, speed: Math.hypot(v.vx, v.vy, v.vz), e, S, brush }; foe.swing = null;
+    Object.assign(b, v); this.by = who; this.hits++; this.bounces = 0; this.state = 'rally'; this.touched = false; this.soon = null;
+    me.plan = null; me.last = { kind, side: shot.side || (me.swing ? me.swing.side : 1), src: shot.src, speed: Math.hypot(v.vx, v.vy, v.vz), e, S, brush }; foe.swing = null;
     // the serving side waits for the return to bounce; after that everybody wants to be at the kitchen
     if (this.hits >= 2) me.home = 'net'; this.think(1 - who);
     this.emit('hit', { who, ...me.last, serve });
@@ -72,9 +85,10 @@ export class Game {
 
   /** Find where and when a player meets the ball. */
   think(who) {
-    const me = this.p[who], d = me.dir, path = this.path = foresee(this.ball), volley = this.hits >= 3; me.plan = null;
-    const land = path.find(q => q.n === 1), into = path.some(q => q.h === 'net'); this.land = land || null;
-    const bad = !land || land.z * d < 0 || Math.abs(land.x) > C.hw || Math.abs(land.z) > C.hl; this.out = bad;
+    const me = this.p[who], d = me.dir, path = this.path = foresee(this.ball), down = this.bounces, volley = this.hits >= 3; me.plan = null;
+    for (const q of path) q.n += down;      // it may have bounced already
+    const land = down ? null : path.find(q => q.n === 1), into = path.some(q => q.h === 'net'); this.land = land || null;
+    const bad = down ? false : !land || land.z * d < 0 || Math.abs(land.x) > C.hw || Math.abs(land.z) > C.hl; this.out = bad;
     let best = null, cost = 1e9;
     for (let i = 24; i < path.length; i += 4) {
       const q = path[i]; if (q.z * d < 0.12 || q.n > 1) continue; const v = q.n === 0;
@@ -83,7 +97,7 @@ export class Game {
       for (const side of [1, -1]) {      // 1 forehand, -1 backhand, both right-handed
         const fx = q.x - side * d * (side > 0 ? 0.62 : 0.52); let fz = q.z + 0.35 * d; if (v && fz * d < C.nvz + 0.22) fz = (C.nvz + 0.22) * d; if (Math.abs(fz - q.z) > 1.0) continue; if (fz * d < 0.55) fz = 0.55 * d;
         const run = Math.hypot(fx - me.x, fz - me.z), slack = q.t - (who || this.auto ? this.level.react : 0.12) - Math.max(0, run - 0.3) / (me.speed * 0.9); if (slack < 0) continue;
-        const c = Math.abs(q.y - (v ? 1.15 : 0.8)) * 0.9 + run * 0.16 + (side < 0 ? 0.12 : 0) + (v ? (Math.abs(fz) < 3.4 ? -0.35 : 0.5) : 0) + q.t * 0.12 + (slack < 0.08 ? 0.3 : 0);
+        const c = Math.abs(q.y - (v ? 1.15 : 0.8)) * 0.9 + run * 0.16 + (who === 0 && this.prefer ? (side === this.prefer ? 0 : 0.9) : side < 0 ? 0.12 : 0) + (v ? (Math.abs(fz) < 3.4 ? -0.35 : 0.5) : 0) + q.t * 0.12 + (slack < 0.08 ? 0.3 : 0);
         if (c < cost) { cost = c; best = { at: this.time + q.t, x: q.x, y: q.y, z: q.z, side, fx, fz, volley: v }; }
       }
     }
@@ -133,6 +147,7 @@ export class Game {
         else if (this.state === 'rally' && this.by === p.i || this.state === 'over') { const home = p.i === 0 && this.where !== 'auto' && this.hits >= 3 ? this.where : p.home; p.go(this.ball.x * 0.35, (home === 'net' ? C.nvz + 0.4 : 7) * p.dir, DT); }
         else if (this.state === 'drop') p.go(p.x, p.z, DT); else p.go(p.x, p.z, DT);
       }
+      if (this.soon && t > this.soon.at + 0.06) { const miss = this.soon === me.plan && this.by === 1 && !this.pend && !this.out; this.soon = null; if (miss) this.whiff('early'); }
       if (this.pend && t >= this.pend.at) { const { shot, e } = this.pend; this.pend = null; if (this.state === 'rally' ? this.by === 1 : this.state === 'drop') this.hit(0, shot, e); }
       if (this.state === 'rally' && this.by === 0 && foe.plan && t >= foe.plan.at) this.hit(1, this.choose(1), 0);
       if (this.auto && this.state === 'rally' && this.by === 1 && me.plan && t >= me.plan.at) { me.swing = { at: t, side: me.plan.side }; this.hit(0, this.choose(0), 0); }

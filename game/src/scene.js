@@ -19,7 +19,8 @@ export function makeScene(canvas) {
   const pad = new T.Mesh(new T.PlaneGeometry(26, 30), mat(0x357f66)); pad.rotation.x = -Math.PI / 2; pad.position.y = -0.006; pad.receiveShadow = true; s.add(pad);
   const grass = new T.Mesh(new T.PlaneGeometry(240, 240), mat(0x6d9b52)); grass.rotation.x = -Math.PI / 2; grass.position.y = -0.03; s.add(grass);
   // net
-  const nt = paint(512, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#14181cdd'; g.lineWidth = 2; for (let x = 0; x <= w; x += 8) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y <= h; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }); nt.wrapS = T.RepeatWrapping; nt.repeat.x = 1.6;
+  const nt = paint(128, 128, (g, w) => { g.strokeStyle = '#14181cdd'; g.lineWidth = 18; g.strokeRect(0, 0, w, w); });      // one mesh of the net, repeated
+  nt.wrapT = T.RepeatWrapping; nt.generateMipmaps = true; nt.wrapS = T.RepeatWrapping; nt.repeat.set(150, 18);
   const ng = new T.PlaneGeometry(C.post * 2, 1, 24, 1), tg = new T.BoxGeometry(C.post * 2, 0.055, 0.02, 24); for (const [q, tape] of [[ng, 0], [tg, 1]]) { const p = q.attributes.position; for (let i = 0; i < p.count; i++) { const top = netAt(p.getX(i)); p.setY(i, tape ? top - 0.027 + p.getY(i) : p.getY(i) > 0 ? top : 0.05); } q.computeVertexNormals(); }
   const net = new T.Mesh(ng, new T.MeshBasicMaterial({ map: nt, transparent: true, side: T.DoubleSide, depthWrite: false })); s.add(net); const tape = new T.Mesh(tg, mat(0xffffff)); tape.castShadow = true; s.add(tape);
   for (const x of [-C.post, C.post]) { const p = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.95, 16), mat(0x20262c, { metalness: 0.4, roughness: 0.4 })); p.position.set(x, 0.475, 0); p.castShadow = true; s.add(p); } box(0.05, 0.84, 0.012, mat(0xffffff), 0, 0.43, 0);
@@ -36,6 +37,8 @@ export function makeScene(canvas) {
   const ball = new T.Mesh(new T.SphereGeometry(R * 1.35, 24, 16), mat(0xffffff, { map: bt, roughness: 0.5, emissive: 0xe4f23a, emissiveIntensity: 0.18 })); ball.castShadow = true; s.add(ball);
   const N = 22, trail = new T.InstancedMesh(new T.SphereGeometry(R, 8, 6), new T.MeshBasicMaterial({ color: 0xf6ff9c, transparent: true, opacity: 0.32, depthWrite: false }), N); trail.frustumCulled = false; s.add(trail);
   const ringOf = (a, b, c, o) => { const m = new T.Mesh(new T.RingGeometry(a, b, 48), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: T.DoubleSide, depthWrite: false, depthTest: false })); m.visible = false; m.renderOrder = 5; s.add(m); return m; };
-  const land = ringOf(0.16, 0.21, 0xffffff, 0.8); land.rotation.x = -Math.PI / 2; land.position.y = 0.012; const aim = ringOf(0.15, 0.175, 0xffffff, 0.9), shrink = ringOf(0.93, 1, 0xffffff, 0.9);
-  return { gl, s, ball, trail, N, land, aim, shrink, cam: new T.PerspectiveCamera(50, 1, 0.1, 200) };
+  const land = ringOf(0.16, 0.21, 0xffffff, 0.8); land.rotation.x = -Math.PI / 2; land.position.y = 0.012; const aim = ringOf(0.15, 0.175, 0xffffff, 0.9), shrink = ringOf(0.93, 1, 0xffffff, 0.9), miss = ringOf(0.2, 0.27, 0xff2d2d, 1);
+  const sign = (text, col) => { const m = new T.Sprite(new T.SpriteMaterial({ map: paint(384, 128, (g, w, h) => { g.fillStyle = col; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 34); g.fill(); g.fillStyle = '#fff'; g.font = '900 76px "PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 5); }), depthTest: false, transparent: true, toneMapped: false })); m.scale.set(0.72, 0.24, 1); m.renderOrder = 6; m.visible = false; s.add(m); return m; };
+  const signs = { volley: sign('截擊', '#d6156c'), wait: sign('等落地', '#1c5fd4'), now: sign('打！', '#159447') };
+  return { gl, s, signs, ball, trail, N, land, aim, shrink, miss, cam: new T.PerspectiveCamera(50, 1, 0.1, 200) };
 }
