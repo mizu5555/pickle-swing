@@ -1,0 +1,35 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		A1B2C3D4E5F6000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PicklePaddleApp.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000002 = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000001; };
+		A1B2C3D4E5F6000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaddleView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000004 = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000003; };
+		A1B2C3D4E5F6000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Paddle.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000006 = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000005; };
+		A1B2C3D4E5F6000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameServer.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000008 = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000007; };
+		A1B2C3D4E5F6000000000009 = {isa = PBXFileReference; lastKnownFileType = text.html; path = game.html; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000000A = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000009; };
+		A1B2C3D4E5F600000000000B = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000000C = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PicklePaddle.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D4E5F600000000000E = {isa = PBXGroup; children = (A1B2C3D4E5F6000000000001, A1B2C3D4E5F6000000000003, A1B2C3D4E5F6000000000005, A1B2C3D4E5F6000000000007, A1B2C3D4E5F6000000000009, A1B2C3D4E5F600000000000B, ); path = PicklePaddle; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000000F = {isa = PBXGroup; children = (A1B2C3D4E5F600000000000C, ); name = Products; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000000D = {isa = PBXGroup; children = (A1B2C3D4E5F600000000000E, A1B2C3D4E5F600000000000F, ); sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000012 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A1B2C3D4E5F6000000000002, A1B2C3D4E5F6000000000004, A1B2C3D4E5F6000000000006, A1B2C3D4E5F6000000000008, ); runOnlyForDeploymentPostprocessing = 0; };
+		A1B2C3D4E5F6000000000013 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1B2C3D4E5F6000000000014 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A1B2C3D4E5F600000000000A, ); runOnlyForDeploymentPostprocessing = 0; };
+		A1B2C3D4E5F6000000000010 = {isa = PBXNativeTarget; buildConfigurationList = A1B2C3D4E5F6000000000018; buildPhases = (A1B2C3D4E5F6000000000012, A1B2C3D4E5F6000000000013, A1B2C3D4E5F6000000000014, ); buildRules = (); dependencies = (); name = PicklePaddle; productName = PicklePaddle; productReference = A1B2C3D4E5F600000000000C; productType = "com.apple.product-type.application"; };
+		A1B2C3D4E5F6000000000011 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1500; }; buildConfigurationList = A1B2C3D4E5F6000000000015; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = A1B2C3D4E5F600000000000D; productRefGroup = A1B2C3D4E5F600000000000F; projectDirPath = ""; projectRoot = ""; targets = (A1B2C3D4E5F6000000000010, ); };
+		A1B2C3D4E5F6000000000016 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf; }; name = Debug; };
+		A1B2C3D4E5F6000000000017 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; }; name = Release; };
+		A1B2C3D4E5F6000000000019 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = PicklePaddle/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = "personal.picklepaddle.dbb78f"; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Debug; };
+		A1B2C3D4E5F600000000001A = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = PicklePaddle/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = "personal.picklepaddle.dbb78f"; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Release; };
+		A1B2C3D4E5F6000000000015 = {isa = XCConfigurationList; buildConfigurations = (A1B2C3D4E5F6000000000016, A1B2C3D4E5F6000000000017, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A1B2C3D4E5F6000000000018 = {isa = XCConfigurationList; buildConfigurations = (A1B2C3D4E5F6000000000019, A1B2C3D4E5F600000000001A, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = A1B2C3D4E5F6000000000011;
+}
