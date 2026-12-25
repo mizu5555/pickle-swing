@@ -7,15 +7,28 @@ import UIKit
 final class Paddle: ObservableObject {
     @Published var connected = false
     @Published var address = "…"
+    /// The plain number, shown below the easy name.
+    @Published var otherAddress: String?
     @Published var problem: String?
 
     private let motion = CMMotionManager()
     private let motionQueue = OperationQueue()
     private let server = GameServer()
     @MainActor private lazy var tap = UIImpactFeedbackGenerator(style: .rigid)
+    @MainActor private lazy var alarm = UINotificationFeedbackGenerator()
     private var running = false
 
     init() {
+        server.onName = { [weak self] name in
+            DispatchQueue.main.async {
+                guard let self = self, self.running, self.otherAddress == nil, self.address.hasPrefix("http") else { return }
+                self.otherAddress = self.address
+                self.address = "http://\(name):\(GameServer.pagePort)"
+            }
+        }
+        server.onMiss = { [weak self] in
+            DispatchQueue.main.async { self?.alarm.notificationOccurred(.error) }
+        }
         motionQueue.maxConcurrentOperationCount = 1
         motionQueue.qualityOfService = .userInteractive
         server.onConnected = { [weak self] on in
@@ -36,6 +49,7 @@ final class Paddle: ObservableObject {
         guard !running else { return }
         running = true
         problem = nil
+        otherAddress = nil
         UIApplication.shared.isIdleTimerDisabled = true
         if let ip = GameServer.wifiAddress() {
             address = "http://\(ip):\(GameServer.pagePort)"

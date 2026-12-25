@@ -14,15 +14,12 @@ struct PaddleView: View {
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .textSelection(.enabled)
+                if let other = paddle.otherAddress {
+                    Text("打不開的話用 \(other)").font(.footnote).foregroundColor(.white.opacity(0.7)).textSelection(.enabled)
+                }
                 if let problem = paddle.problem {
                     Text(problem).font(.footnote).foregroundColor(.orange).multilineTextAlignment(.center)
                 }
-            }
-
-            HStack(spacing: 12) {
-                small("校正", "scope") { paddle.button("cal") }
-                small("站位", "figure.walk") { paddle.button("where") }
-                small("暫停", "pause.fill") { paddle.button("pause") }
             }
 
             Button { paddle.button("toss") } label: {
@@ -36,7 +33,9 @@ struct PaddleView: View {
                 .cornerRadius(28)
             }
 
-            Text("校正：像握球拍一樣握住手機，螢幕朝向電腦，再按「校正」。\n揮拍前請綁好腕帶，確認周圍沒有人和物品。")
+            small("暫停／繼續", "playpause.fill") { paddle.button("pause") }
+
+            Text("像握球拍一樣握住手機。前幾球先正常揮，App 會自己學會你的正反拍，不用校正。\n揮拍前請綁好腕帶，確認周圍沒有人和物品。")
                 .font(.footnote)
                 .foregroundColor(.white.opacity(0.75))
                 .multilineTextAlignment(.center)

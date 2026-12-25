@@ -1,3 +1,4 @@
+import dnssd
 import Foundation
 import Network
 
@@ -5,16 +6,20 @@ import Network
 /// Everything here runs on one queue.
 final class GameServer {
     static let pagePort: UInt16 = 8080
+    static let easyName = "pickle.local"
     static let socketPort: UInt16 = 8081      // the page expects this number, see data-phone in game.html
 
     var onConnected: ((Bool) -> Void)?
     var onProblem: ((String) -> Void)?
     var onHit: ((Double) -> Void)?
+    var onMiss: (() -> Void)?
+    var onName: ((String) -> Void)?       // the easy name works on this Wi-Fi
 
     private let queue = DispatchQueue(label: "paddle.server", qos: .userInteractive)
     private var pages: NWListener?
     private var sockets: NWListener?
     private var client: NWConnection?
+    private var names: DNSServiceRef?
     private var waiting = 0                   // motion messages not handed to the network yet
 
     func start() {
@@ -33,6 +38,7 @@ final class GameServer {
                 ws.autoReplyPing = true
                 live.defaultProtocolStack.applicationProtocols.insert(ws, at: 0)
                 self.sockets = try self.listen(live, GameServer.socketPort) { [weak self] in self?.accept($0) }
+                self.claimName()
             } catch {
                 self.onProblem?("伺服器無法啟動：\(error.localizedDescription)")
             }
@@ -45,6 +51,8 @@ final class GameServer {
         pages?.cancel(); pages = nil
         sockets?.cancel(); sockets = nil
         client?.cancel(); client = nil
+        if let names = names { DNSServiceRefDeallocate(names) }
+        names = nil
         waiting = 0
     }
 
@@ -58,6 +66,28 @@ final class GameServer {
         }
         listener.start(queue: queue)
         return listener
+    }
+
+    // MARK: the easy name
+
+    /// Asks Bonjour to answer for pickle.local with the address of this phone. If that is refused or the name is taken, the number still works.
+    private func claimName() {
+        guard let ip = GameServer.wifiAddress() else { return }
+        var address = in_addr()
+        guard inet_pton(AF_INET, ip, &address) == 1 else { return }
+        var connection: DNSServiceRef?
+        guard DNSServiceCreateConnection(&connection) == kDNSServiceErr_NoError, let service = connection else { return }
+        guard DNSServiceSetDispatchQueue(service, queue) == kDNSServiceErr_NoError else { DNSServiceRefDeallocate(service); return }
+        names = service
+        var record: DNSRecordRef?
+        let me = Unmanaged.passUnretained(self).toOpaque()       // the server lives as long as the app
+        let done: DNSServiceRegisterRecordReply = { _, _, _, error, context in
+            guard error == kDNSServiceErr_NoError, let context = context else { return }
+            Unmanaged<GameServer>.fromOpaque(context).takeUnretainedValue().onName?(GameServer.easyName)
+        }
+        _ = DNSServiceRegisterRecord(service, &record, DNSServiceFlags(kDNSServiceFlagsUnique), if_nametoindex("en0"),
+                                     GameServer.easyName + ".", UInt16(kDNSServiceType_A), UInt16(kDNSServiceClass_IN),
+                                     UInt16(MemoryLayout<in_addr>.size), &address, 120, done, me)
     }
 
     // MARK: the page
@@ -129,6 +159,7 @@ final class GameServer {
                let message = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                 switch message["t"] as? String {
                 case "ping": self.sendText(["t": "pong", "n": message["n"] as? Double ?? 0])
+                case "miss": self.onMiss?()
                 case "hit": self.onHit?(message["s"] as? Double ?? 0.6)
                 default: break
                 }

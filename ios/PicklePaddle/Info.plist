@@ -9,8 +9,8 @@
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>0.1.0</string>
-	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleShortVersionString</key><string>0.2.0</string>
+	<key>CFBundleVersion</key><string>2</string>
 	<key>LSRequiresIPhoneOS</key><true/>
 	<key>NSLocalNetworkUsageDescription</key><string>把球拍的動作傳給同一個 Wi-Fi 上的電腦。</string>
 	<key>NSMotionUsageDescription</key><string>用手機的動作當作球拍。</string>
